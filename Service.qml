@@ -1187,19 +1187,56 @@ Item {
     Quickshell.execDetached(["wl-copy", "--", String(text)])
   }
 
-  // A link from a message: a permalink to this workspace opens here; out
-  // of the app only web pages and mail (no file:, slack:, or any scheme
+  function workspaceForLink(link) {
+    if (!link) return null
+    var list = root.workspaces || []
+    if (link.teamId) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].teamId === link.teamId) return list[i]
+      }
+      return null
+    }
+    if (link.domain) {
+      var dom = link.domain.toLowerCase()
+      for (var j = 0; j < list.length; j++) {
+        if (list[j] && String(list[j].team.domain || "").toLowerCase() === dom) return list[j]
+      }
+      return null
+    }
+    return root.current
+  }
+
+  function tryOpenSlackLink(url, show) {
+    var link = U.parseSlackLink(url)
+    if (!link) return false
+    var w = root.workspaceForLink(link)
+    if (!w) return false
+    if (root.currentTeam !== w.teamId) root.switchTo(w.teamId)
+    if (show) root.showWindow()
+    if (link.conv) w.open(link.conv, { ts: link.ts, threadTs: link.threadTs })
+    else if (link.user) w.openDm([link.user])
+    return true
+  }
+
+  // Open a web page directly in the browser (bypassing any xdg-open URL router
+  // that forwards Slack links back to Omaslack).
+  function openInBrowser(url) {
+    url = String(url || "").trim()
+    if (!url) return false
+    if (/^mailto:/i.test(url)) { Qt.openUrlExternally(url); return true }
+    if (!/^https?:\/\//i.test(url)) { console.warn("omaslack: not opening a link of this kind:", url.slice(0, 40)); return false }
+    Quickshell.execDetached(["sh", "-c", 'if command -v omarchy-launch-browser >/dev/null 2>&1; then exec omarchy-launch-browser "$1"; fi; exec xdg-open "$1"', "omaslack-browser", url])
+    return true
+  }
+
+  // A link from a message: a Slack link to any signed-in workspace opens here;
+  // out of the app only web pages and mail (no file:, slack:, or any scheme
   // that would hand it to some other program).
   function openUrl(url) {
     url = String(url || "").trim()
-    if (!url) return
-    var link = U.parsePermalink(url)
-    if (link && root.current && url.indexOf((root.current.team.domain || "-") + ".slack.com") >= 0) {
-      root.current.open(link.conv, { ts: link.ts, threadTs: link.threadTs })
-      return
-    }
-    if (!/^(https?:\/\/|mailto:)/i.test(url)) { console.warn("omaslack: not opening a link of this kind:", url.slice(0, 40)); return }
-    Qt.openUrlExternally(url)
+    if (!url) return false
+    if (root.tryOpenSlackLink(url, false)) return true
+    return root.openInBrowser(url)
   }
 
   // ---------------------------------------------------------------- updates
@@ -1243,7 +1280,13 @@ Item {
     function toggle(): void { root.toggleWindow() }
     function show(): void { root.showWindow() }
     function hide(): void { root.hideWindow() }
-    function open(url: string): void { root.showWindow(); root.openUrl(url) }
+    function open(url: string): string {
+      if (root.tryOpenSlackLink(url, true)) return "ok"
+      return root.openInBrowser(url) ? "browser" : "unhandled"
+    }
+    function openLink(url: string): string {
+      return root.tryOpenSlackLink(url, true) ? "ok" : "unhandled"
+    }
     // A notification's click: the conversation (or the thread) at that message.
     function openAt(team: string, conv: string, ts: string): void { root.openConversation(team, conv, ts, "") }
     function openThread(team: string, conv: string, ts: string, threadTs: string): void { root.openConversation(team, conv, ts, threadTs) }

@@ -318,7 +318,7 @@ Rectangle {
                  action: function() { if (c.kind === "im") { w.profileUser = c.user; w.thread = null } else side.win.dialog("details", { conv: row.id }) } })
     items.push({ label: side.app.tr("Copy name", "Copiar nome"), icon: "󰆏", action: function() { side.app.copy(row.label); side.win.toast(side.app.tr("Copied", "Copiado")) } })
     items.push({ label: side.app.tr("Copy link", "Copiar link"), icon: "󰌷", action: function() { side.app.copy(U.convUrl(w.team.domain, row.id)); side.win.toast(side.app.tr("Link copied", "Link copiado")) } })
-    items.push({ label: side.app.tr("Open in browser", "Abrir no navegador"), icon: "󰖟", action: function() { Qt.openUrlExternally(U.convUrl(w.team.domain, row.id)) } })
+    items.push({ label: side.app.tr("Open in browser", "Abrir no navegador"), icon: "󰖟", action: function() { side.app.openInBrowser(U.convUrl(w.team.domain, row.id)) } })
     if (dm) {
       items.push({ separator: true })
       items.push({ label: side.app.tr("Close conversation", "Fechar conversa"), icon: "󰅖", action: function() { w.closeDm(row.id) } })

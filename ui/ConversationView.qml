@@ -342,7 +342,7 @@ Item {
     items.push({ label: cv.app.tr("Mark as read", "Marcar como lida"), icon: "󰄬", action: function() { w.markRead(id) } })
     items.push({ separator: true })
     items.push({ label: cv.app.tr("Copy link", "Copiar link"), icon: "󰌷", action: function() { cv.app.copy(U.convUrl(w.team.domain, id)); cv.win.toast(cv.app.tr("Link copied", "Link copiado")) } })
-    items.push({ label: cv.app.tr("Open in browser", "Abrir no navegador"), icon: "󰖟", action: function() { Qt.openUrlExternally(U.convUrl(w.team.domain, id)) } })
+    items.push({ label: cv.app.tr("Open in browser", "Abrir no navegador"), icon: "󰖟", action: function() { cv.app.openInBrowser(U.convUrl(w.team.domain, id)) } })
     if (!cv.dm && !c.general) {
       items.push({ separator: true })
       items.push({ label: cv.app.tr("Leave channel", "Sair do canal"), icon: "󰍃", danger: true, action: function() { w.leave(id) } })

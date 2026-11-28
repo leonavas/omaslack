@@ -559,7 +559,7 @@ Column {
     }
     // What this app can't pick here (an external select's options come
     // from the app): the message on Slack.
-    Qt.openUrlExternally(body.ws.permalink(body.conv, m))
+    body.app.openInBrowser(body.ws.permalink(body.conv, m))
   }
 
   // Where a control's pick is kept (Workspace.blockPick).
