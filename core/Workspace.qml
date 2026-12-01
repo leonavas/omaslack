@@ -1349,7 +1349,7 @@ Item {
       root.replaceEverywhere(chan, m.threadTs, function(old) {
         var users = old.replyUsers.slice()
         if (m.user && users.indexOf(m.user) < 0) users.push(m.user)
-        return Model.patch(old, { replyCount: (old.replyCount || 0) + (r && r.msgs.some(function(x) { return x.ts === m.ts }) ? 0 : 1), latestReply: m.ts, replyUsers: users })
+        return root.countReply(old, m.ts, users)
       }, true)
       var followed = root.threadsView.list.find(function(t) { return t.conv === chan && t.root && t.root.ts === m.threadTs })
       if (followed && !m.pending && !m.ephemeral) {
@@ -2192,7 +2192,7 @@ Item {
         if (r2) { root.replies[key] = { msgs: Model.upsert(r2.msgs, Model.patch(m, { subtype: m.subtype === "thread_broadcast" ? "" : m.subtype })), loading: r2.loading }; root.repliesRev++; root.repliesUpdated(key) }
         root.replaceEverywhere(conv, opts.threadTs, function(o) {
           var users = o.replyUsers.slice(); if (users.indexOf(root.me.id) < 0) users.push(root.me.id)
-          return Model.patch(o, { replyCount: (o.replyCount || 0) + 1, latestReply: m.ts, replyUsers: users })
+          return root.countReply(o, m.ts, users)
         }, true)
       }
       if (!opts.threadTs || m.subtype === "thread_broadcast") {
@@ -2271,6 +2271,14 @@ Item {
   }
 
   // A message of ours shown before Slack has it (pending).
+  // One reply, counted once: the send's answer, the socket's copy and
+  // message_replied (already the total) all come for it, in any order.
+  // A reply not newer than the latest one counted is in the count already.
+  function countReply(parent, ts, users) {
+    if (parent.latestReply && U.cmpTs(ts, parent.latestReply) <= 0) return Model.patch(parent, { replyUsers: users })
+    return Model.patch(parent, { replyCount: (parent.replyCount || 0) + 1, latestReply: ts, replyUsers: users })
+  }
+
   function addLocal(conv, threadTs, local) {
     if (threadTs) {
       var key = conv + "/" + threadTs
