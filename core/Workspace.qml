@@ -1751,7 +1751,12 @@ Item {
         root.api("conversations.info", { channel: convId }, function(b) {
           var c = Model.parseConv(b.channel, null)
           if (!root.convs[convId]) { c.guest = b.channel.is_member !== true && c.kind === "channel"; c.member = !c.guest; root.convs[convId] = c; root.convsRev++ }
-        }, function() {})
+        }, function() {
+          if (root.current !== convId || root.convs[convId]) return
+          root.say(root.tr("You don't have access to this conversation", "Você não tem acesso a esta conversa"))
+          root.goBack()
+          root.forwardStack = []
+        })
       }
     }
     root.editing = null

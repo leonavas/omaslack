@@ -7,7 +7,8 @@ import "../lib/Model.js" as Model
 // A shared message, as Slack draws it: a card with the author's photo and
 // name, its day, where it was posted ("Thread in 🔒 sellout"), its text and
 // its files. A click anywhere on it opens the original (openOriginal),
-// except on what answers a click itself: a link, a picture, a file, the photo.
+// except on what answers a click itself: a link, a picture, a file, the photo
+// (an item with `ownsClicks`, a video or a sound, takes every click on it).
 Rectangle {
   id: sv
   property var app: Reg.service
@@ -56,7 +57,7 @@ Rectangle {
       it = next
       if (it.pressAndHoldInterval !== undefined && it.enabled && it.acceptedButtons !== Qt.NoButton) return true
       if (typeof it.linkAt === "function" && it.linkAt(p.x, p.y) !== "") return true
-      if (it.emojiHover) return true
+      if (it.emojiHover || it.ownsClicks === true) return true
     }
   }
 

@@ -29,6 +29,7 @@ Item {
   property real startAt: 0
   property bool autoPlay: false
   readonly property var t: app.theme
+  readonly property bool ownsClicks: true
 
   readonly property bool audio: !!file && U.mediaKind(file) === "audio"
   readonly property string url: ws && file ? ws.fileUrl(file) : ""
