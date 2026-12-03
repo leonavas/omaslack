@@ -25,6 +25,7 @@ import json
 import os
 import random
 import secrets
+import select
 import shutil
 import socket
 import sqlite3
@@ -110,13 +111,31 @@ def decode(body, encoding):
     return body
 
 
+# A kept-alive connection the server has closed, or one idle long enough
+# for a router to have dropped it, is replaced before use: written to, a
+# dead one holds the request (an upload's whole body) until the timeout.
+IDLE_REUSE = 50
+
+
+def closed_by_peer(c):
+    try:
+        return bool(select.select([c.sock], [], [], 0)[0])
+    except (OSError, ValueError):
+        return True
+
+
 def conn_for(host):
     pool = getattr(local, "pool", None)
     if pool is None:
         pool = local.pool = {}
     c = pool.get(host)
+    now = time.monotonic()
+    if c is not None and c.sock is not None and (now - c.used > IDLE_REUSE or closed_by_peer(c)):
+        drop_conn(host)
+        c = None
     if c is None:
         c = pool[host] = HTTPSConnection(host, 443, timeout=40, context=ctx)
+    c.used = now
     return c
 
 
@@ -1069,9 +1088,10 @@ OPS = {
     "sweep": op_sweep,
 }
 
-# Each op's pool: Web API calls never wait behind files on their way (a
-# long download, ffmpeg) nor behind the keyring asking for its password.
-POOL_OF = {"call": "api", "download": "files", "video_frame": "files", "stream": "files", "post_file": "files", "multipart": "files"}
+# Each op's pool: Web API calls and uploads never wait behind files on
+# their way (a conversation's pictures, a long download, ffmpeg) nor behind
+# the keyring asking for its password.
+POOL_OF = {"call": "api", "download": "files", "video_frame": "files", "stream": "files", "post_file": "up", "multipart": "up"}
 
 
 def run(pool, msg):
@@ -1096,7 +1116,7 @@ def run(pool, msg):
 
 def main():
     pools = {"api": ThreadPoolExecutor(max_workers=6), "files": ThreadPoolExecutor(max_workers=6),
-             "misc": ThreadPoolExecutor(max_workers=2)}
+             "up": ThreadPoolExecutor(max_workers=3), "misc": ThreadPoolExecutor(max_workers=2)}
     for line in sys.stdin:
         line = line.strip()
         if not line:
