@@ -166,7 +166,7 @@ Item {
     }
     onMovementEnded: root.stick = root.nearNewest()
     // The wheel / touchpad, further than Qt's: the reader scrolling.
-    WheelScroll { view: list; step: root.t.sp(145); touch: 1.8; onWheeled: { glide.stop(); wheelOff.restart() } }
+    SmoothWheel { view: list; step: root.t.sp(145); touch: 1.8; onWheeled: { glide.stop(); wheelOff.restart() } }
     Timer { id: wheelOff; interval: 600; onTriggered: root.stick = root.nearNewest() }
     onHeightChanged: root.maybeLoad()
   }

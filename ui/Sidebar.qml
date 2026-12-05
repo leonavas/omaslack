@@ -118,7 +118,7 @@ Rectangle {
     }
 
     // The wheel / touchpad (further than Qt's) takes over from a pill's glide.
-    WheelScroll { view: list; step: side.t.sp(118); touch: 1.8; onWheeled: glide.stop() }
+    SmoothWheel { view: list; step: side.t.sp(118); touch: 1.8; onWheeled: glide.stop() }
   }
 
   Glide { id: glide; view: list }
