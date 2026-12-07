@@ -2342,6 +2342,17 @@ Item {
     })
   }
 
+  // A link preview's ✕ (Slack's "Remove preview"): only the author's own message.
+  function removeAttachment(conv, ts, id) {
+    var m = root.findAny(conv, ts)
+    if (!m) return
+    root.replaceEverywhere(conv, ts, function(x) { return Model.patch(x, { attachments: (x.attachments || []).filter(function(a) { return String(a.id) !== id }) }) })
+    root.api("chat.deleteAttachment", { channel: conv, ts: ts, attachment: id }, function() {}, function(err) {
+      root.say(root.errorText(err))
+      root.replaceEverywhere(conv, ts, function(x) { return Model.patch(x, { attachments: m.attachments }) })
+    })
+  }
+
   function findAny(conv, ts) {
     var h = root.histories[conv]
     if (h) { var i = Model.indexOfTs(h.msgs, ts); if (i >= 0) return h.msgs[i] }

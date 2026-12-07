@@ -2,6 +2,7 @@ import QtQuick
 import qs.Ui
 import "../lib/Registry.js" as Reg
 import "../lib/Util.js" as U
+import "../lib/Model.js" as Model
 
 // A legacy attachment (or link unfurl, or shared message): a colored bar
 // and, beside it, the service, author, title, text, fields, image, footer.
@@ -22,7 +23,37 @@ Row {
 
   readonly property color barColor: !att || !t ? "transparent" : (att.color === "good" ? t.green : att.color === "warning" ? t.yellow : att.color === "danger" ? t.red : (att.color ? att.color : t.alpha(t.fg, 0.25)))
 
-  Rectangle { width: av.t ? av.t.sp(4) : 4; height: col.height; radius: 2; color: av.barColor }
+  readonly property bool removable: !!att && att.id !== "" && !!msg && !!ws && conv !== "" && Model.isMine(msg, ws.me.id)
+
+  HoverHandler { id: hover; enabled: av.removable }
+
+  Rectangle {
+    width: av.t ? av.t.sp(4) : 4; height: col.height; radius: 2; color: av.barColor
+    Glyph {
+      visible: av.removable
+      opacity: hover.hovered || removeMa.containsMouse ? 1 : 0
+      app: av.app
+      x: -width - av.t.sp(6)
+      icon: "󰅖"
+      size: av.t.fsSmall
+      color: removeMa.containsMouse ? av.t.fg : av.t.fgDim
+      MouseArea {
+        id: removeMa
+        anchors.fill: parent
+        anchors.margins: -av.t.sp(3)
+        anchors.rightMargin: -av.t.sp(8)
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+          var conv = av.conv, ts = av.msg.ts, id = av.att.id, ws = av.ws
+          av.win.dialog("confirm", { title: av.app.tr("Remove preview?", "Remover pré-visualização?"), text: "",
+                                     confirm: av.app.tr("Remove", "Remover"), danger: true,
+                                     action: function() { ws.removeAttachment(conv, ts, id) } })
+        }
+      }
+      PanelToolTip { visible: removeMa.containsMouse; text: av.app.tr("Remove preview", "Remover pré-visualização") }
+    }
+  }
 
   Column {
     id: col
@@ -67,8 +98,14 @@ Row {
       onLink: url => av.linkHandler(url)
     }
     Item {
+      id: bodyBox
+      readonly property real full: Math.max(inner.implicitHeight, thumb.visible ? thumb.height : 0)
+      readonly property real cap: av.t ? av.t.sp(220) : 220
+      readonly property bool long: full > cap + (av.t ? av.t.sp(40) : 40)
+      property bool expanded: false
       width: parent.width
-      height: Math.max(inner.implicitHeight, thumb.visible ? thumb.height : 0)
+      height: long && !expanded ? cap : full
+      clip: long && !expanded
       visible: inner.parts.length > 0 || thumb.visible
       MessageBody {
         id: inner
@@ -89,6 +126,15 @@ Row {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
       }
+    }
+    Text {
+      visible: bodyBox.visible && bodyBox.long
+      text: bodyBox.expanded ? av.app.tr("Show less", "Mostrar menos") : av.app.tr("Show more", "Mostrar mais")
+      textFormat: Text.PlainText
+      color: moreMa.containsMouse ? av.t.fgBright : av.t.link
+      font.family: av.t ? av.t.font : "monospace"
+      font.pixelSize: av.t ? av.t.fsText : 14
+      MouseArea { id: moreMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bodyBox.expanded = !bodyBox.expanded }
     }
     // Short fields two by two, long ones across.
     Flow {
