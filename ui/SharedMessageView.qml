@@ -5,7 +5,7 @@ import "../lib/Util.js" as U
 import "../lib/Model.js" as Model
 
 // A shared message, as Slack draws it: a card with the author's photo and
-// name, its day, where it was posted ("Thread in 🔒 sellout"), its text and
+// name, its time (its day too, when not today), where it was posted ("Thread in 🔒 sellout"), its text and
 // its files. A click anywhere on it opens the original (openOriginal),
 // except on what answers a click itself: a link, a picture, a file, the photo
 // (an item with `ownsClicks`, a video or a sound, takes every click on it).
@@ -94,7 +94,7 @@ Rectangle {
           }
           Text {
             visible: !!sv.att && sv.att.ts !== ""
-            text: visible ? U.dateStamp(sv.att.ts, sv.app.lang) : ""
+            text: visible ? U.sharedStamp(sv.att.ts, sv.app.lang, sv.app.clock24) : ""
             textFormat: Text.PlainText
             color: sv.t.fgDim
             font.family: sv.t.font
