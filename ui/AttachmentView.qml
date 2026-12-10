@@ -31,9 +31,9 @@ Row {
     width: av.t ? av.t.sp(4) : 4; height: col.height; radius: 2; color: av.barColor
     Glyph {
       visible: av.removable
-      opacity: hover.hovered || removeMa.containsMouse ? 1 : 0
+      opacity: hover.hovered ? 1 : 0
       app: av.app
-      x: -width - av.t.sp(6)
+      x: av.width - width - av.t.sp(6)
       icon: "󰅖"
       size: av.t.fsSmall
       color: removeMa.containsMouse ? av.t.fg : av.t.fgDim
@@ -41,7 +41,6 @@ Row {
         id: removeMa
         anchors.fill: parent
         anchors.margins: -av.t.sp(3)
-        anchors.rightMargin: -av.t.sp(8)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
