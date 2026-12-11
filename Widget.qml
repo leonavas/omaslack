@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Window
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "lib/Registry.js" as Registry
 import "lib/Bar.js" as Bar
@@ -62,15 +63,15 @@ BarWidget {
   readonly property string mutedIndicator: String(setting("mutedIndicator", "Bell"))
 
   // ------------------------------------------------------------------- theme
-  readonly property color foreground: bar ? bar.barForeground : Color.foreground
-  readonly property color urgentColor: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color urgentColor: bar ? bar.urgent : Commons.Color.urgent
   // A red for DMs and group DMs, a blue for channels. An empty DM color
   // falls back to the theme's urgent color, an empty channel color to the
   // DM one.
   readonly property color directColor: root.dmColorSetting.length > 0 ? root.dmColorSetting : root.urgentColor
   readonly property color channelColor: root.channelColorSetting.length > 0 ? root.channelColorSetting : root.directColor
   readonly property color badgeDigitColor: "#ffffff"
-  readonly property color badgeTextColor: Qt.rgba(Color.background.r, Color.background.g, Color.background.b, 1)
+  readonly property color badgeTextColor: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 1)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // ---------------------------------------------------------------- service
@@ -903,7 +904,7 @@ BarWidget {
     contentHeight: popup.fittedContentHeight(root.notSignedIn ? signInColumn.implicitHeight
                                                               : previewColumn.implicitHeight)
 
-    readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+    readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
     readonly property color dim: Qt.rgba(popup.fg.r, popup.fg.g, popup.fg.b, 0.6)
     // Several workspaces: each row says which one it is from.
     readonly property bool manyTeams: !!root.service && root.service.workspaces.length > 1
@@ -1606,7 +1607,7 @@ BarWidget {
     contentWidth: menu.fittedContentWidth(Style.space(220))
     contentHeight: menu.fittedContentHeight(menuColumn.implicitHeight)
 
-    readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+    readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
     readonly property var s: root.service
     readonly property var cur: menu.s ? menu.s.current : null
 

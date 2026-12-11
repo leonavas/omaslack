@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 import "../lib/Util.js" as U
 import "../lib/Registry.js" as Reg
 
@@ -22,10 +23,10 @@ ToolTip {
   readonly property int gap: t.sp(3)       // the arrow's tip to the item
   readonly property int edge: t.sp(8)      // kept from the window's sides
   readonly property int corner: Math.max(6, t.radiusSmall)
-  readonly property var borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Color.tooltip.border, Color.tooltip.border, Style.normalBorderWidth)
+  readonly property var borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Commons.Color.tooltip.border, Commons.Color.tooltip.border, Style.normalBorderWidth)
   readonly property real stroke: Border.uniformWidth(borderSpec)
-  readonly property color ink: Color.tooltip.text
-  readonly property color soft: t.mix(ink, Color.tooltip.background, 0.35)
+  readonly property color ink: Commons.Color.tooltip.text
+  readonly property color soft: t.mix(ink, Commons.Color.tooltip.background, 0.35)
   property bool below: false               // no room above: under the item, the arrow up
   property real arrowX: implicitWidth / 2  // the arrow's tip, from the bubble's left
 
@@ -76,7 +77,7 @@ ToolTip {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       ShapePath {
-        fillColor: Color.tooltip.background
+        fillColor: Commons.Color.tooltip.background
         strokeColor: Border.color(tip.borderSpec)
         strokeWidth: tip.stroke > 0 ? tip.stroke : -1
         joinStyle: ShapePath.MiterJoin

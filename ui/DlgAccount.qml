@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../lib/Util.js" as U
 import "../lib/Emoji.js" as Emoji
@@ -188,7 +189,7 @@ Item {
     width: d.t.sp(300)
     height: col.implicitHeight + d.t.sp(12)
     color: d.cardColor
-    borderSpec: Border.localOrSurfaceSpec("menu", "border", Color.menu.border, Color.menu.border, 1)
+    borderSpec: Border.localOrSurfaceSpec("menu", "border", Commons.Color.menu.border, Commons.Color.menu.border, 1)
     radius: Math.max(6, d.t.radiusCard)
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
@@ -437,7 +438,7 @@ Item {
     width: d.t.sp(270)
     height: subCol.implicitHeight + d.t.sp(12)
     color: d.cardColor
-    borderSpec: Border.localOrSurfaceSpec("menu", "border", Color.menu.border, Color.menu.border, 1)
+    borderSpec: Border.localOrSurfaceSpec("menu", "border", Commons.Color.menu.border, Commons.Color.menu.border, 1)
     radius: Math.max(6, d.t.radiusCard)
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onEntered: d.hot = 2 }

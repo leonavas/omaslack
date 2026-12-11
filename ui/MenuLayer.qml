@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../lib/Registry.js" as Reg
 
@@ -94,7 +95,7 @@ Item {
       required property int index
       readonly property int level: index
       color: menuLayer.t.popup
-      borderSpec: Border.localOrSurfaceSpec("menu", "border", Color.menu.border, Color.menu.border, 1)
+      borderSpec: Border.localOrSurfaceSpec("menu", "border", Commons.Color.menu.border, Commons.Color.menu.border, 1)
       radius: Math.max(6, menuLayer.t.radiusCard)
       width: menuLayer.measure(modelData.items)
       height: col.implicitHeight + menuLayer.t.sp(12)
