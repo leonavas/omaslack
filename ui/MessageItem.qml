@@ -435,6 +435,7 @@ Item {
               ws: m.ws
               conv: m.conv
               msg: m.msg
+              gutter: box
               parts: {
                 if (!m.msg || !m.ctx || m.editing || m.tombstone) return []
                 var ps = Md.render(m.msg, m.ctx)

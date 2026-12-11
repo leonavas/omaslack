@@ -27,6 +27,7 @@ Column {
   Component.onCompleted: body.keep()
   property string conv: ""
   property var msg: null
+  property Item gutter: null   // AttachmentView.gutter
   readonly property var t: app.theme
   spacing: t.sp(4)
 
@@ -448,9 +449,13 @@ Column {
     Loader {
       readonly property var p: parent.modelData
       // Handed in as it's made, so its bindings never see it without them.
-      Component.onCompleted: setSource(p.work ? "WorkObjectView.qml" : p.isMsg ? "SharedMessageView.qml" : "AttachmentView.qml",
-                                       { app: body.app, win: body.win, ws: body.ws, conv: body.conv, att: p,
-                                         linkHandler: body.link, imageSource: body.imageSource, pressHandler: body.press })
+      Component.onCompleted: {
+        var props = { app: body.app, win: body.win, ws: body.ws, conv: body.conv, att: p,
+                      linkHandler: body.link, imageSource: body.imageSource, pressHandler: body.press }
+        var view = p.work ? "WorkObjectView.qml" : p.isMsg ? "SharedMessageView.qml" : "AttachmentView.qml"
+        if (view === "AttachmentView.qml") props.gutter = body.gutter
+        setSource(view, props)
+      }
       onLoaded: {
         item.width = Qt.binding(function() { return body.width })
         item.msg = Qt.binding(function() { return body.msg })

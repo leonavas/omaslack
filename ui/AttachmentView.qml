@@ -16,6 +16,8 @@ Row {
   property var linkHandler: null
   property var imageSource: null
   property var msg: null
+  // The message row it's in, whose left margin takes the ✕; none: no ✕.
+  property Item gutter: null
   // MessageBody.press: what an app's button does.
   property var pressHandler: null
   readonly property var t: app ? app.theme : null
@@ -23,34 +25,58 @@ Row {
 
   readonly property color barColor: !att || !t ? "transparent" : (att.color === "good" ? t.green : att.color === "warning" ? t.yellow : att.color === "danger" ? t.red : (att.color ? att.color : t.alpha(t.fg, 0.25)))
 
-  readonly property bool removable: !!att && att.id !== "" && !!msg && !!ws && conv !== "" && Model.isMine(msg, ws.me.id)
+  readonly property bool removable: !!gutter && !!att && att.id !== "" && !!msg && !!ws && conv !== "" && Model.isMine(msg, ws.me.id)
+
+  readonly property point gutterPos: {
+    var x = 0, y = 0
+    for (var p = av; p && p !== av.gutter; p = p.parent) { x += p.x; y += p.y }
+    return Qt.point(x, y)
+  }
 
   HoverHandler { id: hover; enabled: av.removable }
 
   Rectangle {
     width: av.t ? av.t.sp(4) : 4; height: col.height; radius: 2; color: av.barColor
-    Glyph {
+
+    // The ✕ left of the bar, as Slack. It lives in the row (`gutter`): Qt
+    // 6.12 sends no mouse to an item out of its parents' bounds, nor to one
+    // moved to another parent after it's made (so MessageBody hands the
+    // row in up front).
+    Item {
+      parent: av.gutter || av
       visible: av.removable
-      opacity: hover.hovered ? 1 : 0
-      app: av.app
-      x: av.width - width - av.t.sp(6)
-      icon: "󰅖"
-      size: av.t.fsSmall
-      color: removeMa.containsMouse ? av.t.fg : av.t.fgDim
-      MouseArea {
-        id: removeMa
-        anchors.fill: parent
-        anchors.margins: -av.t.sp(3)
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-          var conv = av.conv, ts = av.msg.ts, id = av.att.id, ws = av.ws
-          av.win.dialog("confirm", { title: av.app.tr("Remove preview?", "Remover pré-visualização?"), text: "",
-                                     confirm: av.app.tr("Remove", "Remover"), danger: true,
-                                     action: function() { ws.removeAttachment(conv, ts, id) } })
+      x: av.gutterPos.x - width
+      y: av.gutterPos.y
+      width: av.t ? av.t.sp(28) : 28
+      height: av.height
+      HoverHandler { id: gutterHover }
+      Item {
+        anchors.right: parent.right
+        width: av.t ? av.t.sp(24) : 24
+        height: width
+        opacity: hover.hovered || gutterHover.hovered ? 1 : 0
+        Glyph {
+          anchors.centerIn: parent
+          inkCentered: true
+          app: av.app
+          icon: "󰅖"
+          size: av.t ? av.t.fsSmall : 12
+          color: !av.t ? "gray" : removeMa.containsMouse ? av.t.fg : av.t.fgDim
         }
+        MouseArea {
+          id: removeMa
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: {
+            var conv = av.conv, ts = av.msg.ts, id = av.att.id, ws = av.ws
+            av.win.dialog("confirm", { title: av.app.tr("Remove preview?", "Remover pré-visualização?"), text: "",
+                                       confirm: av.app.tr("Remove", "Remover"), danger: true,
+                                       action: function() { ws.removeAttachment(conv, ts, id) } })
+          }
+        }
+        PanelToolTip { visible: removeMa.containsMouse; text: av.app.tr("Remove preview", "Remover pré-visualização") }
       }
-      PanelToolTip { visible: removeMa.containsMouse; text: av.app.tr("Remove preview", "Remover pré-visualização") }
     }
   }
 
